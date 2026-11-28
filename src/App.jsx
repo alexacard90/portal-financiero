@@ -499,7 +499,7 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
               
               <div className="space-y-4 text-indigo-100 text-sm">
                 <p>
-                  Este es un formulario <strong>100% seguro y confidencial</strong>. Toda la información proporcionada está encriptada y será utilizada de manera exclusiva para la validación y análisis de tu crédito.
+                  Este es un formulario <strong>100% seguro y confidencial</strong>. La información proporcionada será utilizada de manera exclusiva para la validación y análisis de tu crédito.
                 </p>
 
                 <div className="bg-amber-500/20 border border-amber-400/50 p-3 rounded-lg text-amber-100">
@@ -511,7 +511,7 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
                   <p className="font-bold text-white mb-2">Inicia tu solicitud de crédito en 3 pasos:</p>
                   <ul className="space-y-2 text-xs">
                     <li><strong>Paso 1:</strong> Selecciona <strong>"Nuevo Cliente"</strong> y diligencia tus datos básicos.</li>
-                    <li><strong>Paso 2:</strong> Elige el monto y crea tu contraseña (sin requisitos mínimos: usa números, letras o símbolos a tu gusto).</li>
+                    <li><strong>Paso 2:</strong> Elige el monto y crea tu contraseña (<strong>mínimo 6 caracteres</strong>: usa números, letras o símbolos a tu gusto).</li>
                     <li><strong>Paso 3:</strong> Ingresa a cargar tus documentos. Allí tendrás un botón de <strong>Soporte por WhatsApp</strong> para hablar con tu asesora.</li>
                     <li><strong>Paso 4:</strong> Para volver a revisar tu estado otro día, selecciona <strong>"Iniciar Sesión"</strong> usando tu correo y tu clave.</li>
                   </ul>
@@ -631,7 +631,8 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
                 <input
                   type="password"
                   required
-                  placeholder="Crear contraseña"
+                  minLength={6}
+                  placeholder="Crear contraseña (mínimo 6 caracteres)"
                   value={regForm.password}
                   onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
