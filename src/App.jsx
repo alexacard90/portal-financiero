@@ -56,6 +56,7 @@ export default function App() {
 
   const [selectedClientId, setSelectedClientId] = useState(null);
   const [filterStage, setFilterStage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
   const [profileForm, setProfileForm] = useState({
     activity: "Empleado", income: "", expenses: "", city: "", address: "", 
     refPersonalName: "", refPersonalPhone: "", refFamilyName: "", refFamilyPhone: "",
@@ -1048,6 +1049,34 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
   }
 
   const activeClient = clients.find((c) => c.id === selectedClientId) || clients[0];
+  const normalizeText = (str) =>
+    String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const trimmedSearch = searchQuery.trim();
+  const normalizedSearch = normalizeText(trimmedSearch);
+  const digitsSearch = trimmedSearch.replace(/\D/g, "");
+  const isNumericQuery = digitsSearch.length > 0 && !/[a-zA-Z@]/.test(trimmedSearch);
+  const cleanDigitsSearch =
+    digitsSearch.length > 10 && digitsSearch.startsWith("57")
+      ? digitsSearch.slice(2)
+      : digitsSearch;
+
+  const filteredClients = trimmedSearch
+    ? clients.filter((c) => {
+        const nameMatch = normalizeText(c.name).includes(normalizedSearch);
+        const emailMatch = normalizeText(c.email).includes(normalizedSearch);
+        const cedulaMatch =
+          normalizeText(c.cedula).includes(normalizedSearch) ||
+          (isNumericQuery && String(c.cedula || "").replace(/\D/g, "").includes(cleanDigitsSearch));
+        const phoneMatch =
+          normalizeText(c.phone).includes(normalizedSearch) ||
+          (isNumericQuery && String(c.phone || "").replace(/\D/g, "").includes(cleanDigitsSearch));
+        return nameMatch || emailMatch || cedulaMatch || phoneMatch;
+      })
+    : clients.filter((c) => c.stage === filterStage);
 
   return (
     <div className="min-h-screen bg-[#C8102E] relative overflow-x-hidden flex flex-col">
@@ -1098,34 +1127,77 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
         <main className="bg-[#F8F9FB] w-full max-w-7xl shadow-2xl p-4 md:p-6 grid md:grid-cols-3 gap-6 items-start">
           {/* COLUMNA IZQUIERDA: FUNNEL DE CLIENTES */}
           <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-            <div className="flex flex-col gap-2 mb-3">
+            <div className="flex flex-col gap-2.5 mb-3">
               <h3 className="font-bold text-[#1B1464] flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#C8102E]" /> Funnel de Clientes
               </h3>
-              <select
-                value={filterStage}
-                onChange={(e) => { setFilterStage(Number(e.target.value)); setSelectedClientId(null); }}
-                className="border border-[#1B1464]/30 bg-blue-50/50 rounded-xl px-3 py-2 text-sm font-bold text-[#1B1464] cursor-pointer shadow-sm outline-none focus:border-[#C8102E]"
-              >
-                {STAGES.map((s, i) => (
-                  <option key={s} value={i + 1}>
-                    Etapa {i + 1}: {s} ({clients.filter((c) => c.stage === i + 1).length} clientes)
-                  </option>
-                ))}
-              </select>
+
+              {/* BUSCADOR GLOBAL EN TODAS LAS ETAPAS */}
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="🔍 Buscar nombre, cédula, correo o celular..."
+                  className="w-full border border-slate-300 bg-[#F8F9FB] focus:bg-white rounded-xl pl-3 pr-9 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-[#C8102E] shadow-sm transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    title="Limpiar búsqueda"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#C8102E] font-bold text-xs px-1"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {trimmedSearch ? (
+                <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#1B1464]">
+                  <span>Buscando en todas las etapas ({filteredClients.length})</span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="text-[#C8102E] hover:underline"
+                  >
+                    Ver por etapa
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={filterStage}
+                  onChange={(e) => {
+                    setFilterStage(Number(e.target.value));
+                    setSelectedClientId(null);
+                  }}
+                  className="border border-[#1B1464]/30 bg-blue-50/50 rounded-xl px-3 py-2 text-sm font-bold text-[#1B1464] cursor-pointer shadow-sm outline-none focus:border-[#C8102E]"
+                >
+                  {STAGES.map((s, i) => (
+                    <option key={s} value={i + 1}>
+                      Etapa {i + 1}: {s} ({clients.filter((c) => c.stage === i + 1).length} clientes)
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
-            {clients.filter((c) => c.stage === filterStage).length === 0 && (
+            {filteredClients.length === 0 && (
               <p className="text-sm text-slate-500 p-3 bg-[#F8F9FB] rounded-xl border border-slate-200">
-                No hay clientes en esta etapa del embudo.
+                {trimmedSearch
+                  ? "No se encontró ningún cliente con ese dato en ninguna etapa."
+                  : "No hay clientes en esta etapa del embudo."}
               </p>
             )}
 
-            <div className="space-y-2.5 max-h-[72vh] overflow-y-auto pr-1">
-              {clients.filter((c) => c.stage === filterStage).map((c) => (
+            <div className="space-y-2.5 max-h-[68vh] overflow-y-auto pr-1">
+              {filteredClients.map((c) => (
                 <div
                   key={c.id}
-                  onClick={() => setSelectedClientId(c.id)}
+                  onClick={() => {
+                    setSelectedClientId(c.id);
+                    setAdminEditMode(false);
+                  }}
                   className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
                     activeClient && c.id === activeClient.id
                       ? "bg-red-50/60 border-[#C8102E] shadow-sm"
@@ -1160,8 +1232,15 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
                         )}
                       </div>
                       <div className="text-xs text-slate-500">{c.creditType} • ${c.amount}</div>
+                      {trimmedSearch && (
+                        <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                          CC: {c.cedula} • {c.phone}
+                        </div>
+                      )}
                       <div className="flex justify-between items-center mt-1 gap-1">
-                        <span className="text-xs font-semibold text-[#C8102E]">Etapa: {STAGES[c.stage - 1]}</span>
+                        <span className="text-xs font-semibold text-[#C8102E]">
+                          Etapa {c.stage}: {STAGES[c.stage - 1]}
+                        </span>
                         {c.admin_verified && (
                           <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0">
                             <CheckCircle2 className="w-3 h-3" /> Verificado
