@@ -484,188 +484,318 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
   }
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full grid md:grid-cols-2 overflow-hidden">
-          <div className="bg-indigo-700 p-8 text-white flex flex-col justify-center">
-            <div>
-              <div className="flex items-center gap-2 text-xl font-bold mb-6">
-                <ShieldCheck className="w-8 h-8 text-indigo-300" />
-                <span>Broker Financiero</span>
-              </div>
-              <div className="inline-block bg-indigo-900/50 text-indigo-100 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 mt-2 border border-indigo-400/30">
-                🤝 En alianza con SERFINANZA
-              </div>
-              <h1 className="text-2xl font-bold mb-3">¡Bienvenido a tu portal financiero!</h1>
-              
-              <div className="space-y-4 text-indigo-100 text-sm">
-                <p>
-                  Este es un formulario <strong>100% seguro y confidencial</strong>. La información proporcionada será utilizada de manera exclusiva para la validación y análisis de tu crédito.
-                </p>
+      <div className="min-h-screen bg-[#C8102E] relative overflow-x-hidden flex flex-col">
+        {/* Detalle decorativo azul en la esquina inferior derecha */}
+        <div className="hidden md:block fixed -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#1B1464] pointer-events-none z-0" />
 
-                <div className="bg-amber-500/20 border border-amber-400/50 p-3 rounded-lg text-amber-100">
-                  <p className="font-bold text-amber-50 flex items-center gap-1">⚠️ ¡Aviso Importante!</p>
-                  <p className="text-xs mt-1">Guarda esta página o copia el enlace web en tus notas. Así podrás volver a ingresar en el futuro para revisar cómo avanza tu trámite.</p>
-                </div>
+        {/* BARRA SUPERIOR BLANCA */}
+        <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+          <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo-serfinanza.png"
+                alt="Banco Serfinanza"
+                className="h-9 md:h-10 w-auto object-contain"
+                onError={(e) => { e.currentTarget.style.display = "none"; }}
+              />
+            </div>
 
-                <div>
-                  <p className="font-bold text-white mb-2">Inicia tu solicitud de crédito en 3 pasos:</p>
-                  <ul className="space-y-2 text-xs">
-                    <li><strong>Paso 1:</strong> Selecciona <strong>"Nuevo Cliente"</strong> y diligencia tus datos básicos.</li>
-                    <li><strong>Paso 2:</strong> Elige el monto y crea tu contraseña (<strong>mínimo 6 caracteres</strong>: usa números, letras o símbolos a tu gusto).</li>
-                    <li><strong>Paso 3:</strong> Ingresa a cargar tus documentos. Allí tendrás un botón de <strong>Soporte por WhatsApp</strong> para hablar con tu asesora.</li>
-                    <li><strong>Paso 4:</strong> Para volver a revisar tu estado otro día, selecciona <strong>"Iniciar Sesión"</strong> usando tu correo y tu clave.</li>
-                  </ul>
-                </div>
+            <div className="hidden sm:flex items-center gap-2 text-xs md:text-sm text-slate-600">
+              <span className="text-slate-400">Solicitando</span>
+              <span className="font-bold text-slate-800">Estudio de Crédito Digital</span>
+            </div>
 
-                <div className="bg-indigo-800/50 p-3 rounded-lg text-xs space-y-2">
-                  <p><strong>Aplica para personas reportadas:</strong> Evaluamos tu caso incluso si tienes reportes negativos, siempre y cuando demuestres capacidad de pago y nivel de endeudamiento disponible.</p>
-                  <p className="font-bold text-white pt-1 border-t border-indigo-700/50 mt-2">Para agilizar tu estudio, ten a la mano (PDF o Foto):</p>
-                  <ul className="list-disc pl-4 space-y-1">
-                    <li>Cédula de ciudadanía original (legible).</li>
-                    <li>Extractos bancarios (últimos 3 meses).</li>
-                    <li>Certificación laboral o RUT.</li>
-                  </ul>
-                </div>
-
-                <p className="text-[10px] text-indigo-300 italic pt-2 leading-tight">
-                  *Al registrarte, autorizas el uso de tu información para el análisis crediticio. Conoce nuestra política de tratamiento de datos personales en: www.bancoserfinanza.com
-                </p>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#1B1464]" /> Conexión Segura
+              </span>
+              <a
+                href={`https://wa.me/${BROKER_PHONE}?text=${encodeURIComponent("Hola, necesito ayuda con mi solicitud de crédito.")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-[#C8102E] hover:bg-[#a50d25] text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span className="hidden sm:inline">Asesoría</span>
+              </a>
             </div>
           </div>
+        </header>
 
-          <div className="p-8">
-            <div className="flex gap-2 mb-6 bg-slate-100 p-1 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setIsRegistering(false)}
-                className={`flex-1 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1 ${!isRegistering ? "bg-white shadow text-indigo-700" : "text-slate-600"}`}
-              >
-                <LogIn className="w-4 h-4" /> Iniciar Sesión
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsRegistering(true)}
-                className={`flex-1 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1 ${isRegistering ? "bg-white shadow text-indigo-700" : "text-slate-600"}`}
-              >
-                <UserPlus className="w-4 h-4" /> Nuevo Cliente
-              </button>
+        {/* CONTENEDOR CENTRAL BLANCO SOBRE FONDO ROJO */}
+        <div className="flex-1 flex items-stretch justify-center px-3 sm:px-6 md:px-10 z-10">
+          <div className="bg-white w-full max-w-5xl shadow-2xl grid md:grid-cols-12 overflow-hidden">
+
+            {/* COLUMNA IZQUIERDA: IMAGEN DE PERSONAS + INFORMACIÓN DE CONFIANZA */}
+            <div className="md:col-span-7 p-6 md:p-10 flex flex-col justify-between bg-white">
+              <div>
+                <div className="inline-flex items-center gap-1.5 bg-blue-50 text-[#1B1464] text-[11px] font-bold px-3 py-1 rounded-full border border-blue-100 mb-5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C8102E]" />
+                  <span>Gestión de solicitudes en alianza con Banco Serfinanza</span>
+                </div>
+
+                {/* FOTO DE LAS PERSONAS CON MARCO ROJO */}
+                <div className="relative mb-6 flex justify-center">
+                  <div className="relative w-full max-w-md rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shadow-md">
+                    <div className="absolute top-0 left-0 w-24 h-24 bg-[#C8102E] rounded-br-[60px] opacity-90 pointer-events-none" />
+                    <img
+                      src="/personas.png"
+                      alt="Clientes satisfechos con su crédito"
+                      className="relative z-10 w-full h-60 md:h-72 object-cover object-top"
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    />
+                  </div>
+                </div>
+
+                <h1 className="text-xl md:text-2xl font-bold text-[#1B1464] mb-2">
+                  ¡Inicia tu solicitud de crédito en minutos!
+                </h1>
+                <p className="text-xs md:text-sm text-slate-600 mb-5 leading-relaxed">
+                  Este es un canal <strong>100% seguro y confidencial</strong>. Toda tu información está encriptada y se utiliza exclusivamente para el análisis y estudio de tu crédito.
+                </p>
+
+                {/* PASOS SIMPLIFICADOS Y DOCUMENTOS */}
+                <div className="grid sm:grid-cols-2 gap-3 mb-5 text-xs">
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                    <p className="font-bold text-[#1B1464] mb-1.5">Cómo iniciar tu estudio:</p>
+                    <ul className="space-y-1.5 text-slate-600">
+                      <li><strong className="text-[#C8102E]">1.</strong> Elige <strong>"Nuevo Cliente"</strong> y completa tus datos.</li>
+                      <li><strong className="text-[#C8102E]">2.</strong> Crea tu clave (<strong>mínimo 6 caracteres</strong>: letras, números o símbolos).</li>
+                      <li><strong className="text-[#C8102E]">3.</strong> Ingresa, carga tus documentos y chatea por WhatsApp con tu asesora.</li>
+                    </ul>
+                  </div>
+
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                    <p className="font-bold text-[#1B1464] mb-1.5">Ten a la mano (PDF o Foto):</p>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-600 mb-2">
+                      <li>Cédula de ciudadanía original (legible).</li>
+                      <li>Extractos bancarios (últimos 3 meses).</li>
+                      <li>Certificación laboral o RUT.</li>
+                    </ul>
+                    <p className="text-[11px] text-slate-500 border-t border-slate-200 pt-1.5">
+                      <strong>Aplica para personas reportadas</strong> si demuestras capacidad de pago.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-900 text-xs">
+                  <p className="font-bold">⚠️ Guarda este enlace</p>
+                  <p className="mt-0.5 text-amber-800">
+                    Copia esta dirección web en tus notas para volver a ingresar en <strong>"Iniciar Sesión"</strong> y revisar el avance de tu trámite.
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-[10px] text-slate-400 mt-5 leading-tight">
+                *Al registrarte, autorizas el tratamiento de tus datos personales exclusivamente para el análisis crediticio. Política de protección de datos: www.bancoserfinanza.com
+              </p>
             </div>
 
-            {errorMsg && <div className="mb-4 p-3 bg-red-50 text-red-700 text-xs rounded-lg">{errorMsg}</div>}
+            {/* COLUMNA DERECHA: FORMULARIO MINIMALISTA */}
+            <div className="md:col-span-5 bg-[#F8F9FB] border-t md:border-t-0 md:border-l border-slate-200 p-6 md:p-8 flex flex-col justify-center">
+              <div className="text-center mb-6">
+                <h2 className="text-xl md:text-2xl font-medium text-slate-800 leading-snug">
+                  Ingresa los siguientes datos para iniciar o retomar.
+                </h2>
+              </div>
 
-            {!isRegistering ? (
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
-                  <input
-                    type="email"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="ejemplo@correo.com"
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
-                  <input
-                    type="password"
-                    required
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••"
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                  />
-                </div>
-                <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm">
-                  Ingresar al Portal
+              {/* PESTAÑAS INICIAR SESIÓN / NUEVO CLIENTE */}
+              <div className="flex gap-1.5 mb-5 bg-slate-200/70 p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setIsRegistering(false)}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    !isRegistering
+                      ? "bg-white shadow-sm text-[#1B1464]"
+                      : "text-slate-600 hover:text-slate-800"
+                  }`}
+                >
+                  <LogIn className="w-3.5 h-3.5" /> Iniciar Sesión
                 </button>
-              </form>
-            ) : (
-              <form onSubmit={handleRegister} className="space-y-3">
-                <input
-                  type="text"
-                  required
-                  placeholder="Nombre completo"
-                  value={regForm.name}
-                  onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                />
-                <div className="grid grid-cols-2 gap-2">
-               <input
-                 type="text"
-                 required
-                 placeholder="No. de Cédula"
-                 value={regForm.cedula}
-                 onChange={(e) => setRegForm({ ...regForm, cedula: e.target.value.replace(/\D/g, "") })}
-                 className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-               />
-               <div className="flex gap-1">
-                 <select
-                   value={regForm.countryCode}
-                   onChange={(e) => setRegForm({ ...regForm, countryCode: e.target.value })}
-                   className="border border-slate-300 rounded-lg px-1 py-2 text-sm bg-white cursor-pointer"
-                 >
-                   <option value="+57">🇨🇴 +57</option>
-                   <option value="+1">🇺🇸 +1</option>
-                 </select>
-                 <input
-                   type="tel"
-                   required
-                   placeholder="Celular"
-                   value={regForm.phone}
-                   onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                   className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full"
-                 />
-               </div>
-             </div>
-                <input
-                  type="email"
-                  required
-                  placeholder="Correo electrónico"
-                  value={regForm.email}
-                  onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  placeholder="Crear contraseña (mínimo 6 caracteres)"
-                  value={regForm.password}
-                  onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={regForm.creditType}
-                    onChange={(e) => setRegForm({ ...regForm, creditType: e.target.value })}
-                    className="border border-slate-300 rounded-lg px-2 py-2 text-sm"
+                <button
+                  type="button"
+                  onClick={() => setIsRegistering(true)}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    isRegistering
+                      ? "bg-white shadow-sm text-[#C8102E]"
+                      : "text-slate-600 hover:text-slate-800"
+                  }`}
+                >
+                  <UserPlus className="w-3.5 h-3.5" /> Nuevo Cliente
+                </button>
+              </div>
+
+              {errorMsg && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-medium">
+                  {errorMsg}
+                </div>
+              )}
+
+              {!isRegistering ? (
+                <form onSubmit={handleLogin} className="space-y-3.5">
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm focus-within:border-[#1B1464] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Correo electrónico*
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="ejemplo@correo.com"
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm focus-within:border-[#1B1464] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Contraseña*
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-[#3E434B] hover:bg-[#1B1464] text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition-colors mt-2"
                   >
-                    <option>Libre Inversión</option>
-                    <option>Crédito Hipotecario</option>
-                    <option>Compra de Cartera</option>
-                    <option>Crédito Vehículo</option>
-                  </select>
-                  <input
-                 type="text"
-                 required
-                 placeholder="Monto (ej. 40.000.000)"
-                 value={regForm.amount}
-                 onChange={(e) => {
-                   const raw = e.target.value.replace(/\D/g, "");
-                   const formatted = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                   setRegForm({ ...regForm, amount: formatted });
-                 }}
-                 className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full"
-               />
-                </div>
-                <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm">
-                  Crear Expediente
-                </button>
-              </form>
-            )}
+                    Ingresar al Portal
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleRegister} className="space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Nombre completo*
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Tu nombre y apellidos"
+                      value={regForm.name}
+                      onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Cédula de Ciudadanía*
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Número de documento"
+                      value={regForm.cedula}
+                      onChange={(e) => setRegForm({ ...regForm, cedula: e.target.value.replace(/\D/g, "") })}
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Número Móvil*
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={regForm.countryCode}
+                        onChange={(e) => setRegForm({ ...regForm, countryCode: e.target.value })}
+                        className="text-sm font-semibold text-slate-700 bg-transparent outline-none cursor-pointer border-r border-slate-200 pr-2"
+                      >
+                        <option value="+57">🇨🇴 +57</option>
+                        <option value="+1">🇺🇸 +1</option>
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="300 000 0000"
+                        value={regForm.phone}
+                        onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+                        className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Correo electrónico*
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="ejemplo@correo.com"
+                      value={regForm.email}
+                      onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                      Crear contraseña*
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="Crear contraseña (mínimo 6 caracteres)"
+                      value={regForm.password}
+                      onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                      className="w-full text-sm text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                        Tipo de Crédito*
+                      </label>
+                      <select
+                        value={regForm.creditType}
+                        onChange={(e) => setRegForm({ ...regForm, creditType: e.target.value })}
+                        className="w-full text-xs font-medium text-slate-800 bg-transparent outline-none cursor-pointer"
+                      >
+                        <option>Libre Inversión</option>
+                        <option>Crédito Hipotecario</option>
+                        <option>Compra de Cartera</option>
+                        <option>Crédito Vehículo</option>
+                      </select>
+                    </div>
+
+                    <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm focus-within:border-[#C8102E] transition-colors">
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
+                        Monto Solicitado*
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Ej. 40.000.000"
+                        value={regForm.amount}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, "");
+                          const formatted = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                          setRegForm({ ...regForm, amount: formatted });
+                        }}
+                        className="w-full text-xs text-slate-800 placeholder-slate-300 outline-none bg-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-[#3E434B] hover:bg-[#C8102E] text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition-colors mt-1"
+                  >
+                    Crear Expediente
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       </div>
