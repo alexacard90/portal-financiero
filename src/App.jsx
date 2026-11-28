@@ -529,11 +529,7 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
             {/* COLUMNA IZQUIERDA: IMAGEN DE PERSONAS + INFORMACIÓN DE CONFIANZA */}
             <div className="md:col-span-7 p-6 md:p-10 flex flex-col justify-between bg-white">
               <div>
-                <div className="inline-flex items-center gap-1.5 bg-blue-50 text-[#1B1464] text-[11px] font-bold px-3 py-1 rounded-full border border-blue-100 mb-5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C8102E]" />
-                  <span>Gestión de solicitudes en alianza con Banco Serfinanza</span>
-                </div>
-
+          
                 {/* FOTO DE LAS PERSONAS CON MARCO ROJO */}
                 <div className="relative mb-6 flex justify-center">
                   <div className="relative w-full max-w-md rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shadow-md">
@@ -804,197 +800,249 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
 
   if (currentUser.role === "client") {
     const client = clients.find((c) => c.id === currentUser.id);
-    if(!client) return null;
+    if (!client) return null;
     const whatsappUrl = `https://wa.me/${BROKER_PHONE}?text=${encodeURIComponent(
       `Hola, soy ${client.name} (Expediente ${client.id}). Tengo una consulta sobre mi solicitud.`
     )}`;
 
     return (
-      <div className="min-h-screen bg-slate-50">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-2 font-bold text-slate-800">
-            <ShieldCheck className="w-6 h-6 text-indigo-600" />
-            <span>Mi Trámite Financiero</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-slate-600">{client.name}</span>
-            <button
-              onClick={async () => { await supabase.auth.signOut(); setCurrentUser(null); }}
-              className="flex items-center gap-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg"
-            >
-              <LogOut className="w-4 h-4" /> Salir
-            </button>
+      <div className="min-h-screen bg-[#C8102E] relative overflow-x-hidden flex flex-col">
+        <div className="hidden md:block fixed -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#1B1464] pointer-events-none z-0" />
+
+        {/* BARRA SUPERIOR BLANCA */}
+        <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+          <div className="max-w-5xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo-serfinanza.png"
+                alt="Logo"
+                className="h-9 md:h-10 w-auto object-contain"
+                onError={(e) => { e.currentTarget.style.display = "none"; }}
+              />
+              <span className="hidden sm:inline-block border-l border-slate-200 pl-3 text-sm font-bold text-[#1B1464]">
+                Mi Solicitud de Crédito
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:inline text-xs font-semibold text-slate-600">{client.name}</span>
+              <button
+                onClick={async () => { await supabase.auth.signOut(); setCurrentUser(null); }}
+                className="flex items-center gap-1.5 text-xs font-bold bg-[#3E434B] hover:bg-[#C8102E] text-white px-3.5 py-2 rounded-lg transition-colors shadow-sm"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Salir
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="max-w-4xl mx-auto p-6 space-y-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
-              <div>
-                <span className="text-xs font-semibold text-indigo-600 uppercase">Expediente {client.id}</span>
-                <h2 className="text-xl font-bold text-slate-800">{client.creditType} — {client.amount}</h2>
-              </div>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm"
-              >
-                <MessageCircle className="w-4 h-4" /> Soporte por WhatsApp
-              </a>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2">
-              {STAGES.map((label, idx) => {
-                const stepNum = idx + 1;
-                const active = client.stage >= stepNum;
-                return (
-                  <div key={label} className={`p-3 rounded-xl border ${active ? "bg-indigo-50 border-indigo-300 text-indigo-900" : "bg-slate-50 border-slate-200 text-slate-400"}`}>
-                    <div className="text-xs font-bold mb-1">Paso {stepNum}</div>
-                    <div className="text-xs font-medium">{label}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-       {!client.profileData ? (
-         <form onSubmit={(e) => handleSaveProfile(client.id, e)} className="bg-white p-6 rounded-2xl shadow-sm border border-indigo-200 mb-6 space-y-4">
-           <h3 className="font-bold text-indigo-800 text-lg border-b border-slate-100 pb-2">Paso 1: Completa tu perfil financiero</h3>
-              
-              <div className="grid md:grid-cols-3 gap-4">
+        {/* CONTENEDOR CENTRAL */}
+        <div className="flex-1 flex items-stretch justify-center px-3 sm:px-6 md:px-10 z-10">
+          <main className="bg-[#F8F9FB] w-full max-w-5xl shadow-2xl p-5 md:p-8 space-y-6">
+            {/* TARJETA DE ESTADO DEL EXPEDIENTE */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Actividad Económica</label>
-                  <select required value={profileForm.activity} onChange={(e) => setProfileForm({...profileForm, activity: e.target.value})} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer">
-                    <option value="Empleado">Empleado</option>
-                    <option value="Independiente">Independiente</option>
-                    <option value="Pensionado">Pensionado</option>
-                  </select>
+                  <span className="inline-block text-[11px] font-bold text-[#C8102E] bg-red-50 border border-red-100 px-2.5 py-0.5 rounded-full uppercase mb-1">
+                    Expediente {client.id}
+                  </span>
+                  <h2 className="text-xl font-bold text-[#1B1464]">
+                    {client.creditType} — ${client.amount}
+                  </h2>
                 </div>
-                
-                {profileForm.activity === "Empleado" && (
-                  <>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-600 mb-1">Tipo de contrato</label>
-                      <select required value={profileForm.contractType} onChange={(e) => setProfileForm({...profileForm, contractType: e.target.value})} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none cursor-pointer">
-                        <option value="Término fijo">Término fijo</option>
-                        <option value="Indefinido">Indefinido</option>
-                        <option value="Obra labor">Obra labor</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-600 mb-1">Tiempo en la empresa</label>
-                      <div className="flex items-center gap-2">
-                        <input type="text" required value={profileForm.timeInCompany} onChange={(e) => setProfileForm({...profileForm, timeInCompany: e.target.value.replace(/\D/g, "")})} placeholder="Ej. 2" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                        <span className="text-sm font-bold text-slate-600">años</span>
-                      </div>
-                    </div>
-                  </>
-                )}
-                
-                {profileForm.activity === "Independiente" && (
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">¿De qué trata tu negocio?</label>
-                    <input type="text" required value={profileForm.businessType} onChange={(e) => setProfileForm({...profileForm, businessType: e.target.value})} placeholder="Ej. Venta de ropa..." className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                  </div>
-                )}
-                
-                {profileForm.activity === "Pensionado" && (
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">Fondo de pensiones al que pertenece</label>
-                    <input type="text" required value={profileForm.pensionFund} onChange={(e) => setProfileForm({...profileForm, pensionFund: e.target.value})} placeholder="Ej. Colpensiones" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Ingresos Mensuales</label>
-                  <input type="text" required value={profileForm.income} onChange={(e) => setProfileForm({...profileForm, income: formatMoney(e.target.value)})} placeholder="Ej. 2.500.000" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Gastos Mensuales</label>
-                  <input type="text" required value={profileForm.expenses} onChange={(e) => setProfileForm({...profileForm, expenses: formatMoney(e.target.value)})} placeholder="Ej. 1.200.000" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Ciudad de Residencia</label>
-                  <input type="text" required value={profileForm.city} onChange={(e) => setProfileForm({...profileForm, city: e.target.value})} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
-                <div className="md:col-span-3">
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Dirección Exacta</label>
-                  <input type="text" required value={profileForm.address} onChange={(e) => setProfileForm({...profileForm, address: e.target.value})} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" /> Soporte por WhatsApp
+                </a>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-                <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                  <h4 className="font-bold text-slate-700 text-sm">Referencia Personal</h4>
-                  <input type="text" required value={profileForm.refPersonalName} onChange={(e) => setProfileForm({...profileForm, refPersonalName: e.target.value})} placeholder="Nombre completo" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                  <input type="tel" required value={profileForm.refPersonalPhone} onChange={(e) => setProfileForm({...profileForm, refPersonalPhone: e.target.value})} placeholder="Teléfono celular" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
-                <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                  <h4 className="font-bold text-slate-700 text-sm">Referencia Familiar</h4>
-                  <input type="text" required value={profileForm.refFamilyName} onChange={(e) => setProfileForm({...profileForm, refFamilyName: e.target.value})} placeholder="Nombre completo" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                  <input type="tel" required value={profileForm.refFamilyPhone} onChange={(e) => setProfileForm({...profileForm, refFamilyPhone: e.target.value})} placeholder="Teléfono celular" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none" />
-                </div>
-              </div>
-              <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl mt-4 shadow-sm transition-colors">Guardar Perfil Financiero</button>
-              </form>
-       ) : (
-         <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl mb-6 flex flex-wrap justify-between items-center gap-4 shadow-sm">
-           <p className="text-sm text-emerald-800 font-bold flex items-center gap-2">✅ Perfil financiero guardado. Ya puedes cargar tus documentos.</p>
-           <button type="button" onClick={() => setClients(prev => prev.map(c => c.id === client.id ? {...c, profileData: null} : c))} className="text-xs text-emerald-800 font-semibold bg-emerald-100 hover:bg-emerald-200 px-4 py-2 rounded-lg transition-colors">Editar mis datos</button>
-         </div>
-       )}
-
-       <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:col-span-2">
-            <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-indigo-600" /> Documentos Requeridos
-            </h3>
-
-            {!client.profileData ? (
-              <div className="p-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-sm font-semibold text-center">
-                ⚠️ Por favor, llena y guarda tu perfil financiero (Paso 1) en la parte de arriba. Una vez lo guardes, el sistema te mostrará los documentos exactos que debes cargar según tu actividad económica.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {getRequiredDocs(client.profileData.activity).map((reqDoc) => {
-                  const docData = (client.documents || []).find(d => d.id === reqDoc.id) || { id: reqDoc.id, uploadedFiles: [] };
-                  const files = docData.uploadedFiles || [];
-                  const isFull = files.length >= 10;
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                {STAGES.map((label, idx) => {
+                  const stepNum = idx + 1;
+                  const active = client.stage >= stepNum;
+                  const isCurrent = client.stage === stepNum;
                   return (
-                    <div key={reqDoc.id} className="border border-slate-100 p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
-                      <p className="text-sm font-semibold text-slate-700">{reqDoc.title}</p>
-                      <div className="flex flex-col items-end gap-2 shrink-0">
-                        <div className="flex flex-wrap gap-2 justify-end">
-                          {files.map((f, i) => (
-                            <span key={i} className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded">✅ Archivo {i + 1}</span>
-                          ))}
-                        </div>
-                        {!isFull && (
-                          <label className="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 shadow-sm">
-                            <Upload className="w-3.5 h-3.5" /> {files.length > 0 ? "Cargar otro" : "Cargar PDF / Imagen"}
-                            <input type="file" accept=".pdf, .jpg, .jpeg, .png, .heic, .doc, .docx" className="hidden" onChange={(e) => handleFileUpload(client.id, reqDoc.id, e.target.files[0])} />
-                          </label>
-                        )}
+                    <div
+                      key={label}
+                      className={`p-3 rounded-xl border transition-all ${
+                        isCurrent
+                          ? "bg-[#1B1464] border-[#1B1464] text-white shadow-sm"
+                          : active
+                          ? "bg-red-50/70 border-[#C8102E]/40 text-[#1B1464]"
+                          : "bg-slate-50 border-slate-200 text-slate-400"
+                      }`}
+                    >
+                      <div className={`text-[11px] font-bold mb-1 ${isCurrent ? "text-red-200" : active ? "text-[#C8102E]" : "text-slate-400"}`}>
+                        Paso {stepNum}
                       </div>
+                      <div className="text-xs font-semibold leading-tight">{label}</div>
                     </div>
                   );
                 })}
               </div>
-            )}
-          </div>
-
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-              <h3 className="font-bold text-slate-800">Actualizaciones de tu Broker</h3>
-              {(client.notifications || []).map((n) => (
-                <div key={n.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
-                  <span className="font-bold text-indigo-600">{n.date}</span>
-                  <p className="text-slate-700">{n.text}</p>
-                </div>
-              ))}
             </div>
-          </div>
-        </main>
+
+            {/* PERFIL FINANCIERO */}
+            {!client.profileData ? (
+              <form onSubmit={(e) => handleSaveProfile(client.id, e)} className="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-t-[#C8102E] border-x border-b border-slate-200 space-y-4">
+                <h3 className="font-bold text-[#1B1464] text-lg border-b border-slate-100 pb-2">
+                  Paso 1: Completa tu perfil financiero
+                </h3>
+
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Actividad Económica</label>
+                    <select required value={profileForm.activity} onChange={(e) => setProfileForm({ ...profileForm, activity: e.target.value })} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464] cursor-pointer bg-white">
+                      <option value="Empleado">Empleado</option>
+                      <option value="Independiente">Independiente</option>
+                      <option value="Pensionado">Pensionado</option>
+                    </select>
+                  </div>
+
+                  {profileForm.activity === "Empleado" && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Tipo de contrato</label>
+                        <select required value={profileForm.contractType} onChange={(e) => setProfileForm({ ...profileForm, contractType: e.target.value })} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464] cursor-pointer bg-white">
+                          <option value="Término fijo">Término fijo</option>
+                          <option value="Indefinido">Indefinido</option>
+                          <option value="Obra labor">Obra labor</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">Tiempo en la empresa</label>
+                        <div className="flex items-center gap-2">
+                          <input type="text" required value={profileForm.timeInCompany} onChange={(e) => setProfileForm({ ...profileForm, timeInCompany: e.target.value.replace(/\D/g, "") })} placeholder="Ej. 2" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                          <span className="text-sm font-bold text-slate-600">años</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {profileForm.activity === "Independiente" && (
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-bold text-slate-600 mb-1">¿De qué trata tu negocio?</label>
+                      <input type="text" required value={profileForm.businessType} onChange={(e) => setProfileForm({ ...profileForm, businessType: e.target.value })} placeholder="Ej. Venta de ropa..." className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                    </div>
+                  )}
+
+                  {profileForm.activity === "Pensionado" && (
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Fondo de pensiones al que pertenece</label>
+                      <input type="text" required value={profileForm.pensionFund} onChange={(e) => setProfileForm({ ...profileForm, pensionFund: e.target.value })} placeholder="Ej. Colpensiones" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Ingresos Mensuales</label>
+                    <input type="text" required value={profileForm.income} onChange={(e) => setProfileForm({ ...profileForm, income: formatMoney(e.target.value) })} placeholder="Ej. 2.500.000" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Gastos Mensuales</label>
+                    <input type="text" required value={profileForm.expenses} onChange={(e) => setProfileForm({ ...profileForm, expenses: formatMoney(e.target.value) })} placeholder="Ej. 1.200.000" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Ciudad de Residencia</label>
+                    <input type="text" required value={profileForm.city} onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                  </div>
+                  <div className="md:col-span-3">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Dirección Exacta</label>
+                    <input type="text" required value={profileForm.address} onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]" />
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                  <div className="space-y-3 bg-[#F8F9FB] p-4 rounded-xl border border-slate-200">
+                    <h4 className="font-bold text-[#1B1464] text-sm">Referencia Personal</h4>
+                    <input type="text" required value={profileForm.refPersonalName} onChange={(e) => setProfileForm({ ...profileForm, refPersonalName: e.target.value })} placeholder="Nombre completo" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none bg-white focus:border-[#1B1464]" />
+                    <input type="tel" required value={profileForm.refPersonalPhone} onChange={(e) => setProfileForm({ ...profileForm, refPersonalPhone: e.target.value })} placeholder="Teléfono celular" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none bg-white focus:border-[#1B1464]" />
+                  </div>
+                  <div className="space-y-3 bg-[#F8F9FB] p-4 rounded-xl border border-slate-200">
+                    <h4 className="font-bold text-[#1B1464] text-sm">Referencia Familiar</h4>
+                    <input type="text" required value={profileForm.refFamilyName} onChange={(e) => setProfileForm({ ...profileForm, refFamilyName: e.target.value })} placeholder="Nombre completo" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none bg-white focus:border-[#1B1464]" />
+                    <input type="tel" required value={profileForm.refFamilyPhone} onChange={(e) => setProfileForm({ ...profileForm, refFamilyPhone: e.target.value })} placeholder="Teléfono celular" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none bg-white focus:border-[#1B1464]" />
+                  </div>
+                </div>
+                <button type="submit" className="w-full bg-[#3E434B] hover:bg-[#C8102E] text-white font-bold py-3 rounded-xl mt-4 shadow-sm transition-colors">
+                  Guardar Perfil Financiero
+                </button>
+              </form>
+            ) : (
+              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-4 shadow-sm">
+                <p className="text-sm text-emerald-800 font-bold flex items-center gap-2">
+                  ✅ Perfil financiero guardado. Ya puedes cargar tus documentos.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileForm((prev) => ({ ...prev, ...client.profileData }));
+                    setClients((prev) => prev.map((c) => (c.id === client.id ? { ...c, profileData: null } : c)));
+                  }}
+                  className="text-xs text-emerald-800 font-bold bg-emerald-100 hover:bg-emerald-200 px-4 py-2 rounded-lg transition-colors"
+                >
+                  Editar mis datos
+                </button>
+              </div>
+            )}
+
+            {/* DOCUMENTOS Y NOTIFICACIONES */}
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:col-span-2">
+                <h3 className="font-bold text-[#1B1464] mb-4 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#C8102E]" /> Documentos Requeridos
+                </h3>
+
+                {!client.profileData ? (
+                  <div className="p-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-sm font-semibold text-center">
+                    ⚠️ Por favor, llena y guarda tu perfil financiero (Paso 1) en la parte de arriba. Una vez lo guardes, el sistema te mostrará los documentos exactos que debes cargar según tu actividad económica.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {getRequiredDocs(client.profileData.activity).map((reqDoc) => {
+                      const docData = (client.documents || []).find((d) => d.id === reqDoc.id) || { id: reqDoc.id, uploadedFiles: [] };
+                      const files = docData.uploadedFiles || [];
+                      const isFull = files.length >= 10;
+                      return (
+                        <div key={reqDoc.id} className="border border-slate-200 bg-[#F8F9FB] p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                          <p className="text-sm font-semibold text-slate-700">{reqDoc.title}</p>
+                          <div className="flex flex-col items-end gap-2 shrink-0">
+                            <div className="flex flex-wrap gap-2 justify-end">
+                              {files.map((f, i) => (
+                                <span key={i} className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded">
+                                  ✅ Archivo {i + 1}
+                                </span>
+                              ))}
+                            </div>
+                            {!isFull && (
+                              <label className="cursor-pointer bg-[#1B1464] hover:bg-[#C8102E] text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors">
+                                <Upload className="w-3.5 h-3.5" /> {files.length > 0 ? "Cargar otro" : "Cargar PDF / Imagen"}
+                                <input type="file" accept=".pdf, .jpg, .jpeg, .png, .heic, .doc, .docx" className="hidden" onChange={(e) => handleFileUpload(client.id, reqDoc.id, e.target.files[0])} />
+                              </label>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <h3 className="font-bold text-[#1B1464]">Actualizaciones de tu Trámite</h3>
+                {(client.notifications || []).map((n) => (
+                  <div key={n.id} className="p-3 bg-[#F8F9FB] rounded-xl border border-slate-200 text-xs space-y-1">
+                    <span className="font-bold text-[#C8102E]">{n.date}</span>
+                    <p className="text-slate-700">{n.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
@@ -1002,299 +1050,373 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
   const activeClient = clients.find((c) => c.id === selectedClientId) || clients[0];
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
-        <div className="flex items-center gap-2 font-bold">
-          <ShieldCheck className="w-6 h-6 text-indigo-400" />
-          <span>Panel Administrador — Broker Financiero</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={fetchClients} disabled={isSyncing} className="text-xs bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-400 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 font-semibold shadow-sm transition-all">
-            <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} /> {isSyncing ? "Sincronizando..." : "Refrescar Datos"}
-          </button>
-          <button
-            onClick={downloadExcel}
-            className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 font-semibold shadow-sm"
-          >
-            📥 Descargar Base de Datos
-          </button>
-          <button
-            onClick={async () => { await supabase.auth.signOut(); setCurrentUser(null); }}
-            className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1"
-          >
-            <LogOut className="w-4 h-4" /> Cerrar sesión
-          </button>
+    <div className="min-h-screen bg-[#C8102E] relative overflow-x-hidden flex flex-col">
+      <div className="hidden md:block fixed -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#1B1464] pointer-events-none z-0" />
+
+      {/* BARRA SUPERIOR BLANCA ADMINISTRADOR */}
+      <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo-serfinanza.png"
+              alt="Logo"
+              className="h-9 md:h-10 w-auto object-contain"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
+            <span className="border-l border-slate-200 pl-3 text-xs md:text-sm font-bold text-[#1B1464]">
+              Panel Administrador
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={fetchClients}
+              disabled={isSyncing}
+              className="text-xs bg-[#1B1464] hover:bg-[#140e4d] disabled:bg-slate-400 text-white px-3 py-2 rounded-lg flex items-center gap-1.5 font-bold shadow-sm transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+              {isSyncing ? "Sincronizando..." : "Refrescar Datos"}
+            </button>
+            <button
+              onClick={downloadExcel}
+              className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg flex items-center gap-1.5 font-bold shadow-sm transition-colors"
+            >
+              📥 Descargar Base de Datos
+            </button>
+            <button
+              onClick={async () => { await supabase.auth.signOut(); setCurrentUser(null); }}
+              className="text-xs bg-[#3E434B] hover:bg-[#C8102E] text-white px-3 py-2 rounded-lg flex items-center gap-1.5 font-bold shadow-sm transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Cerrar sesión
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto p-6 grid md:grid-cols-3 gap-6">
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <div className="flex flex-col gap-2 mb-4">
-         <h3 className="font-bold text-slate-800 flex items-center gap-2">
-           <Users className="w-5 h-5 text-indigo-600" /> Funnel de Clientes
-         </h3>
-         <select 
-           value={filterStage} 
-           onChange={(e) => { setFilterStage(Number(e.target.value)); setSelectedClientId(null); }}
-           className="border border-indigo-300 bg-indigo-50 rounded-lg px-3 py-2 text-sm font-bold text-indigo-800 cursor-pointer shadow-sm outline-none"
-         >
-           {STAGES.map((s, i) => (
-             <option key={s} value={i + 1}>Etapa {i + 1}: {s} ({clients.filter(c => c.stage === i + 1).length} clientes)</option>
-           ))}
-         </select>
-       </div>
-       {clients.filter(c => c.stage === filterStage).length === 0 && (
-          <p className="text-sm text-slate-500 p-2 bg-slate-50 rounded-lg border border-slate-200">No hay clientes en esta etapa del embudo.</p>
-       )}
-       {clients.filter(c => c.stage === filterStage).map((c) => (
-            <div
-              key={c.id}
-              onClick={() => setSelectedClientId(c.id)}
-              className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
-                activeClient && c.id === activeClient.id
-                  ? "bg-indigo-50 border-indigo-400"
-                  : c.admin_verified
-                  ? "bg-emerald-50/80 border-emerald-300 hover:bg-emerald-50"
-                  : "border-slate-200 hover:bg-slate-50"
-              }`}
-            >
-              <div className="flex items-start gap-2.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleClientVerified(c.id, !!c.admin_verified);
-                  }}
-                  title={c.admin_verified ? "Quitar marca de verificado" : "Marcar cliente como verificado"}
-                  className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                    c.admin_verified
-                      ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
-                      : "bg-white border-slate-300 hover:border-emerald-500"
+      {/* CONTENEDOR CENTRAL ADMINISTRADOR */}
+      <div className="flex-1 flex items-stretch justify-center px-3 sm:px-6 md:px-8 z-10">
+        <main className="bg-[#F8F9FB] w-full max-w-7xl shadow-2xl p-4 md:p-6 grid md:grid-cols-3 gap-6 items-start">
+          {/* COLUMNA IZQUIERDA: FUNNEL DE CLIENTES */}
+          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div className="flex flex-col gap-2 mb-3">
+              <h3 className="font-bold text-[#1B1464] flex items-center gap-2">
+                <Users className="w-5 h-5 text-[#C8102E]" /> Funnel de Clientes
+              </h3>
+              <select
+                value={filterStage}
+                onChange={(e) => { setFilterStage(Number(e.target.value)); setSelectedClientId(null); }}
+                className="border border-[#1B1464]/30 bg-blue-50/50 rounded-xl px-3 py-2 text-sm font-bold text-[#1B1464] cursor-pointer shadow-sm outline-none focus:border-[#C8102E]"
+              >
+                {STAGES.map((s, i) => (
+                  <option key={s} value={i + 1}>
+                    Etapa {i + 1}: {s} ({clients.filter((c) => c.stage === i + 1).length} clientes)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {clients.filter((c) => c.stage === filterStage).length === 0 && (
+              <p className="text-sm text-slate-500 p-3 bg-[#F8F9FB] rounded-xl border border-slate-200">
+                No hay clientes en esta etapa del embudo.
+              </p>
+            )}
+
+            <div className="space-y-2.5 max-h-[72vh] overflow-y-auto pr-1">
+              {clients.filter((c) => c.stage === filterStage).map((c) => (
+                <div
+                  key={c.id}
+                  onClick={() => setSelectedClientId(c.id)}
+                  className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+                    activeClient && c.id === activeClient.id
+                      ? "bg-red-50/60 border-[#C8102E] shadow-sm"
+                      : c.admin_verified
+                      ? "bg-emerald-50/80 border-emerald-300 hover:bg-emerald-50"
+                      : "border-slate-200 hover:bg-slate-50"
                   }`}
                 >
-                  {c.admin_verified && <CheckCircle2 className="w-3.5 h-3.5" />}
-                </button>
-                <div className="flex-1 min-w-0">
-                  <div className="font-bold text-sm text-slate-800 flex justify-between items-center gap-1">
-                    <span className="truncate">{c.name}</span>
-                    {c.campaign_origin && (
-                      <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold shrink-0">
-                        {c.campaign_origin}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-slate-500">{c.creditType} • ${c.amount}</div>
-                  <div className="flex justify-between items-center mt-1 gap-1">
-                    <span className="text-xs font-semibold text-indigo-600">Etapa: {STAGES[c.stage - 1]}</span>
-                    {c.admin_verified && (
-                      <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0">
-                        <CheckCircle2 className="w-3 h-3" /> Verificado
-                      </span>
-                    )}
+                  <div className="flex items-start gap-2.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleClientVerified(c.id, !!c.admin_verified);
+                      }}
+                      title={c.admin_verified ? "Quitar marca de verificado" : "Marcar cliente como verificado"}
+                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                        c.admin_verified
+                          ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
+                          : "bg-white border-slate-300 hover:border-emerald-500"
+                      }`}
+                    >
+                      {c.admin_verified && <CheckCircle2 className="w-3.5 h-3.5" />}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-sm text-slate-800 flex justify-between items-center gap-1">
+                        <span className="truncate">{c.name}</span>
+                        {c.campaign_origin && (
+                          <span className="text-[10px] bg-blue-100 text-[#1B1464] px-1.5 py-0.5 rounded font-bold shrink-0">
+                            {c.campaign_origin}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-500">{c.creditType} • ${c.amount}</div>
+                      <div className="flex justify-between items-center mt-1 gap-1">
+                        <span className="text-xs font-semibold text-[#C8102E]">Etapa: {STAGES[c.stage - 1]}</span>
+                        {c.admin_verified && (
+                          <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0">
+                            <CheckCircle2 className="w-3 h-3" /> Verificado
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
 
-        {activeClient && (
-              <div className="w-full flex-1 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col h-full overflow-y-auto md:col-span-2">
-                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4">Detalles del Cliente</h3>
-                
-                {/* --- INICIO ZONA DE EDICIÓN TOTAL --- */}
-                {!adminEditMode ? (
-                  <>
-                    <div className="mb-4 flex justify-between items-start">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <p className="text-lg font-bold text-indigo-900">{activeClient.name}</p>
-                          <select
-                            value={activeClient.campaign_origin || ""}
-                            onChange={(e) => updateClientCampaign(activeClient.id, e.target.value)}
-                            className="border border-purple-300 bg-purple-50 text-purple-900 text-xs font-bold rounded-lg px-2.5 py-1 cursor-pointer outline-none shadow-sm"
-                          >
-                            <option value="">📌 Campaña: Sin asignar</option>
-                            <option value="Colombia Premium">⭐ Campaña: Colombia Premium</option>
-                            <option value="Negocios">💼 Campaña: Negocios</option>
-                          </select>
-                        </div>
-                        <div className="text-sm font-semibold text-slate-700 mt-1 flex flex-wrap items-center gap-2">
-                          <span>Cédula: {activeClient.cedula}</span> • 
-                          <span>Celular: {activeClient.phone}</span>
-                          <a href={`https://wa.me/${activeClient.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded border border-emerald-300 inline-flex items-center gap-1 shadow-sm transition-colors">
-                            Contactar al WhatsApp
-                          </a>
-                        </div>
-                        <p className="text-sm text-slate-500 mt-1">{activeClient.email} • Tipo de Crédito: <strong className="text-indigo-700">{activeClient.creditType}</strong> • Solicitud: ${activeClient.amount}</p>
+          {/* COLUMNA DERECHA: DETALLES DEL CLIENTE */}
+          {activeClient && (
+            <div className="w-full flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:col-span-2">
+              <h3 className="text-lg font-bold text-[#1B1464] border-b border-slate-200 pb-2 mb-4">
+                Detalles del Cliente
+              </h3>
+
+              {!adminEditMode ? (
+                <>
+                  <div className="mb-4 flex flex-wrap justify-between items-start gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <p className="text-lg font-bold text-[#1B1464]">{activeClient.name}</p>
+                        <select
+                          value={activeClient.campaign_origin || ""}
+                          onChange={(e) => updateClientCampaign(activeClient.id, e.target.value)}
+                          className="border border-[#1B1464]/30 bg-blue-50 text-[#1B1464] text-xs font-bold rounded-lg px-2.5 py-1 cursor-pointer outline-none shadow-sm"
+                        >
+                          <option value="">📌 Campaña: Sin asignar</option>
+                          <option value="Colombia Premium">⭐ Campaña: Colombia Premium</option>
+                          <option value="Negocios">💼 Campaña: Negocios</option>
+                        </select>
                       </div>
-                      
-                      <button onClick={() => {
+                      <div className="text-sm font-semibold text-slate-700 mt-1.5 flex flex-wrap items-center gap-2">
+                        <span>Cédula: {activeClient.cedula}</span> •
+                        <span>Celular: {activeClient.phone}</span>
+                        <a
+                          href={`https://wa.me/${(activeClient.phone || "").replace(/[^0-9]/g, "")}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-0.5 rounded-md border border-emerald-300 inline-flex items-center gap-1 shadow-sm transition-colors text-xs"
+                        >
+                          Contactar al WhatsApp
+                        </a>
+                      </div>
+                      <p className="text-sm text-slate-500 mt-1">
+                        {activeClient.email} • Tipo de Crédito: <strong className="text-[#1B1464]">{activeClient.creditType}</strong> • Solicitud: <strong className="text-[#C8102E]">${activeClient.amount}</strong>
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => {
                         const p = activeClient.profileData || {};
                         setAdminEditForm({
-                          name: activeClient.name, cedula: activeClient.cedula, phone: activeClient.phone, email: activeClient.email, creditType: activeClient.creditType, amount: activeClient.amount,
+                          name: activeClient.name || "", cedula: activeClient.cedula || "", phone: activeClient.phone || "", email: activeClient.email || "", creditType: activeClient.creditType || "Libre Inversión", amount: activeClient.amount || "",
                           activity: p.activity || "Empleado", city: p.city || "", income: p.income || "", expenses: p.expenses || "", address: p.address || "",
                           contractType: p.contractType || "Término fijo", timeInCompany: p.timeInCompany || "", businessType: p.businessType || "", pensionFund: p.pensionFund || "",
                           refPersonalName: p.refPersonalName || "", refPersonalPhone: p.refPersonalPhone || "", refFamilyName: p.refFamilyName || "", refFamilyPhone: p.refFamilyPhone || ""
                         });
                         setAdminEditMode(true);
-                      }} className="bg-amber-100 text-amber-800 border border-amber-300 px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-200 shadow-sm flex items-center gap-1 transition-colors">
-                        ✏️ MODIFICAR TODOS LOS DATOS
-                      </button>
-                    </div>
+                      }}
+                      className="bg-amber-100 text-amber-900 border border-amber-300 px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-200 shadow-sm flex items-center gap-1 transition-colors"
+                    >
+                      ✏️ MODIFICAR TODOS LOS DATOS
+                    </button>
+                  </div>
 
-                    <div className="mb-4">
-                      <label className="block text-xs font-bold text-slate-600 mb-1">Cambiar Etapa del Trámite:</label>
-                      <select
-                        value={activeClient.stage}
-                        onChange={(e) => updateClientStage(activeClient.id, e.target.value)}
-                        className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-indigo-700 w-full"
-                      >
-                        {STAGES.map((s, i) => (
-                          <option key={s} value={i + 1}>Etapa {i + 1}: {s}</option>
-                        ))}
-                      </select>
-                    </div>
+                  <div className="mb-4">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Cambiar Etapa del Trámite:</label>
+                    <select
+                      value={activeClient.stage}
+                      onChange={(e) => updateClientStage(activeClient.id, e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-[#1B1464] w-full bg-white outline-none focus:border-[#C8102E]"
+                    >
+                      {STAGES.map((s, i) => (
+                        <option key={s} value={i + 1}>Etapa {i + 1}: {s}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                    {activeClient.profileData ? (
-                      <div className="space-y-4">
-                        <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                          <p className="col-span-2 text-sm text-indigo-800 font-bold border-b border-slate-200 pb-1 mb-1">Perfil Financiero</p>
-                          <p><strong>Actividad:</strong> {activeClient.profileData.activity}</p>
-                          <p><strong>Ciudad:</strong> {activeClient.profileData.city}</p>
-                          {activeClient.profileData.activity === "Empleado" && (
-                             <>
-                               <p><strong>Contrato:</strong> {activeClient.profileData.contractType}</p>
-                               <p><strong>Antigüedad:</strong> {activeClient.profileData.timeInCompany} años</p>
-                             </>
-                          )}
-                          {activeClient.profileData.activity === "Independiente" && (
-                             <p className="col-span-2"><strong>Negocio:</strong> {activeClient.profileData.businessType}</p>
-                          )}
-                          {activeClient.profileData.activity === "Pensionado" && (
-                             <p className="col-span-2"><strong>Fondo:</strong> {activeClient.profileData.pensionFund}</p>
-                          )}
-                          <p><strong>Ingresos:</strong> ${activeClient.profileData.income}</p>
-                          <p><strong>Gastos:</strong> ${activeClient.profileData.expenses}</p>
-                          <p className="col-span-2"><strong>Dirección:</strong> {activeClient.profileData.address}</p>
-                          <p className="col-span-2 text-indigo-700 border-t border-slate-200 pt-2 mt-1"><strong>Ref. Personal:</strong> {activeClient.profileData.refPersonalName} — Tel: {activeClient.profileData.refPersonalPhone}</p>
-                          <p className="col-span-2 text-indigo-700"><strong>Ref. Familiar:</strong> {activeClient.profileData.refFamilyName} — Tel: {activeClient.profileData.refFamilyPhone}</p>
-                        </div>
+                  {activeClient.profileData ? (
+                    <div className="space-y-4">
+                      <div className="p-4 bg-[#F8F9FB] rounded-xl border border-slate-200 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                        <p className="col-span-2 text-sm text-[#1B1464] font-bold border-b border-slate-200 pb-1 mb-1">
+                          Perfil Financiero
+                        </p>
+                        <p><strong>Actividad:</strong> {activeClient.profileData.activity}</p>
+                        <p><strong>Ciudad:</strong> {activeClient.profileData.city}</p>
+                        {activeClient.profileData.activity === "Empleado" && (
+                          <>
+                            <p><strong>Contrato:</strong> {activeClient.profileData.contractType}</p>
+                            <p><strong>Antigüedad:</strong> {activeClient.profileData.timeInCompany} años</p>
+                          </>
+                        )}
+                        {activeClient.profileData.activity === "Independiente" && (
+                          <p className="col-span-2"><strong>Negocio:</strong> {activeClient.profileData.businessType}</p>
+                        )}
+                        {activeClient.profileData.activity === "Pensionado" && (
+                          <p className="col-span-2"><strong>Fondo:</strong> {activeClient.profileData.pensionFund}</p>
+                        )}
+                        <p><strong>Ingresos:</strong> ${activeClient.profileData.income}</p>
+                        <p><strong>Gastos:</strong> ${activeClient.profileData.expenses}</p>
+                        <p className="col-span-2"><strong>Dirección:</strong> {activeClient.profileData.address}</p>
+                        <p className="col-span-2 text-[#1B1464] border-t border-slate-200 pt-2 mt-1">
+                          <strong>Ref. Personal:</strong> {activeClient.profileData.refPersonalName} — Tel: {activeClient.profileData.refPersonalPhone}
+                        </p>
+                        <p className="col-span-2 text-[#1B1464]">
+                          <strong>Ref. Familiar:</strong> {activeClient.profileData.refFamilyName} — Tel: {activeClient.profileData.refFamilyPhone}
+                        </p>
+                      </div>
 
-                        <div className="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                          <h4 className="font-bold text-indigo-900 text-sm mb-4">Revisión de Documentos</h4>
-                          <div className="space-y-4">
-                            {getRequiredDocs(activeClient.profileData.activity).map(reqDoc => {
-                              const docData = (activeClient.documents || []).find(d => d.id === reqDoc.id);
-                              const files = docData?.uploadedFiles || [];
-                              const status = docData?.status || "pendiente";
-                              return (
-                                <div key={reqDoc.id} className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-                                   <p className="text-sm font-bold text-slate-800 mb-1">{reqDoc.title}</p>
-                                   <p className="text-xs text-slate-500 mb-3">Estado: <span className={`font-bold uppercase ${status === 'aprobado' ? 'text-emerald-600' : status === 'correccion' ? 'text-rose-600' : 'text-amber-600'}`}>{status}</span></p>
-                                   {files.length === 0 ? (
-                                     <p className="text-xs text-rose-500 font-semibold mb-3">Pendiente por cargar</p>
-                                   ) : (
-                                     <div className="flex flex-wrap gap-2 mb-4">
-                                       {files.map((f, i) => (<a key={i} href={f.url} target="_blank" rel="noreferrer" className="bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded text-xs font-bold hover:bg-indigo-200 shadow-sm flex items-center gap-1">📄 Ver Archivo {i + 1}</a>))}
-                                     </div>
-                                   )}
-                                   <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 items-center">
-                                     <button onClick={() => updateDocStatus(activeClient.id, reqDoc.id, "aprobado")} className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-3 py-1.5 rounded text-xs font-bold transition-colors">✅ Aprobar</button>
-                                     <button onClick={() => updateDocStatus(activeClient.id, reqDoc.id, "correccion")} className="bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 px-3 py-1.5 rounded text-xs font-bold transition-colors">❌ Pedir Corrección</button>
-                                     
-                                     {files.length < 10 && (
-                                       <label className="cursor-pointer bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-1 shadow-sm ml-auto">
-                                         <Upload className="w-3.5 h-3.5" /> Subir archivo por el cliente
-                                         <input type="file" accept=".pdf, .jpg, .jpeg, .png, .heic, .doc, .docx" className="hidden" onChange={(e) => handleFileUpload(activeClient.id, reqDoc.id, e.target.files[0])} />
-                                       </label>
-                                     )}
-                                   </div>
+                      <div className="p-4 bg-[#F8F9FB] rounded-xl border border-slate-200">
+                        <h4 className="font-bold text-[#1B1464] text-sm mb-4">Revisión de Documentos</h4>
+                        <div className="space-y-4">
+                          {getRequiredDocs(activeClient.profileData.activity).map((reqDoc) => {
+                            const docData = (activeClient.documents || []).find((d) => d.id === reqDoc.id);
+                            const files = docData?.uploadedFiles || [];
+                            const status = docData?.status || "pendiente";
+                            return (
+                              <div key={reqDoc.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <p className="text-sm font-bold text-slate-800 mb-1">{reqDoc.title}</p>
+                                <p className="text-xs text-slate-500 mb-3">
+                                  Estado: <span className={`font-bold uppercase ${status === "aprobado" ? "text-emerald-600" : status === "correccion" ? "text-[#C8102E]" : "text-amber-600"}`}>{status}</span>
+                                </p>
+                                {files.length === 0 ? (
+                                  <p className="text-xs text-[#C8102E] font-semibold mb-3">Pendiente por cargar</p>
+                                ) : (
+                                  <div className="flex flex-wrap gap-2 mb-4">
+                                    {files.map((f, i) => (
+                                      <a key={i} href={f.url} target="_blank" rel="noreferrer" className="bg-blue-50 text-[#1B1464] border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 shadow-sm flex items-center gap-1">
+                                        📄 Ver Archivo {i + 1}
+                                      </a>
+                                    ))}
+                                  </div>
+                                )}
+                                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 items-center">
+                                  <button onClick={() => updateDocStatus(activeClient.id, reqDoc.id, "aprobado")} className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                    ✅ Aprobar
+                                  </button>
+                                  <button onClick={() => updateDocStatus(activeClient.id, reqDoc.id, "correccion")} className="bg-red-50 text-[#C8102E] border border-red-200 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                    ❌ Pedir Corrección
+                                  </button>
+
+                                  {files.length < 10 && (
+                                    <label className="cursor-pointer bg-[#1B1464] hover:bg-[#C8102E] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm ml-auto">
+                                      <Upload className="w-3.5 h-3.5" /> Subir archivo por el cliente
+                                      <input type="file" accept=".pdf, .jpg, .jpeg, .png, .heic, .doc, .docx" className="hidden" onChange={(e) => handleFileUpload(activeClient.id, reqDoc.id, e.target.files[0])} />
+                                    </label>
+                                  )}
                                 </div>
-                              )
-                            })}
-                          </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
-                    ) : (
-                      <div className="p-4 bg-amber-50 text-amber-800 rounded-xl text-sm font-semibold border border-amber-200 my-4 flex flex-col gap-3">
-                        <p>⚠️ El cliente aún no ha guardado su perfil financiero.</p>
-                        <button onClick={() => {
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-amber-50 text-amber-900 rounded-xl text-sm font-semibold border border-amber-200 my-4 flex flex-col gap-3">
+                      <p>⚠️ El cliente aún no ha guardado su perfil financiero.</p>
+                      <button
+                        onClick={() => {
                           setAdminEditForm({
-                            name: activeClient.name, cedula: activeClient.cedula, phone: activeClient.phone, email: activeClient.email, creditType: activeClient.creditType, amount: activeClient.amount,
+                            name: activeClient.name || "", cedula: activeClient.cedula || "", phone: activeClient.phone || "", email: activeClient.email || "", creditType: activeClient.creditType || "Libre Inversión", amount: activeClient.amount || "",
                             activity: "Empleado", city: "", income: "", expenses: "", address: "",
                             contractType: "Término fijo", timeInCompany: "", businessType: "", pensionFund: "",
                             refPersonalName: "", refPersonalPhone: "", refFamilyName: "", refFamilyPhone: ""
                           });
                           setAdminEditMode(true);
-                        }} className="bg-amber-200 text-amber-900 px-4 py-2 rounded-lg font-bold w-fit hover:bg-amber-300 transition-colors text-xs shadow-sm">
-                          Crear Perfil Manualmente
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <form onSubmit={(e) => handleAdminSave(activeClient.id, e)} className="bg-amber-50 p-5 rounded-xl border border-amber-300 mb-6 shadow-inner space-y-4">
-                    <div className="flex justify-between items-center border-b border-amber-200 pb-2">
-                      <h4 className="font-bold text-amber-900 text-lg">✏️ Modo Edición Total</h4>
-                      <button type="button" onClick={() => setAdminEditMode(false)} className="text-rose-600 font-bold hover:underline text-sm">❌ Cancelar</button>
+                        }}
+                        className="bg-amber-200 text-amber-950 px-4 py-2 rounded-lg font-bold w-fit hover:bg-amber-300 transition-colors text-xs shadow-sm"
+                      >
+                        Crear Perfil Manualmente
+                      </button>
                     </div>
-                    
-                    <div>
-                      <p className="font-bold text-slate-800 text-xs uppercase mb-2">1. Datos Básicos y Contacto</p>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div><label className="font-bold text-slate-700">Nombre Completo</label><input type="text" required value={adminEditForm.name} onChange={e => setAdminEditForm({...adminEditForm, name: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Cédula</label><input type="text" required value={adminEditForm.cedula} onChange={e => setAdminEditForm({...adminEditForm, cedula: e.target.value.replace(/\D/g,"")})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Correo Electrónico</label><input type="email" required value={adminEditForm.email} onChange={e => setAdminEditForm({...adminEditForm, email: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Celular</label><input type="text" required value={adminEditForm.phone} onChange={e => setAdminEditForm({...adminEditForm, phone: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Tipo de Crédito</label><select value={adminEditForm.creditType} onChange={e => setAdminEditForm({...adminEditForm, creditType: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"><option>Libre Inversión</option><option>Crédito Hipotecario</option><option>Compra de Cartera</option><option>Crédito Vehículo</option></select></div>
-                        <div><label className="font-bold text-slate-700">Monto Solicitado</label><input type="text" required value={adminEditForm.amount} onChange={e => setAdminEditForm({...adminEditForm, amount: formatMoney(e.target.value)})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-amber-200">
-                      <p className="font-bold text-slate-800 text-xs uppercase mb-2">2. Perfil Financiero</p>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div><label className="font-bold text-slate-700">Actividad</label><select value={adminEditForm.activity} onChange={e => setAdminEditForm({...adminEditForm, activity: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"><option>Empleado</option><option>Independiente</option><option>Pensionado</option></select></div>
-                        <div><label className="font-bold text-slate-700">Ciudad</label><input type="text" value={adminEditForm.city} onChange={e => setAdminEditForm({...adminEditForm, city: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        {adminEditForm.activity === "Empleado" && (<><div><label className="font-bold text-slate-700">Tipo contrato</label><select value={adminEditForm.contractType} onChange={e => setAdminEditForm({...adminEditForm, contractType: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"><option>Término fijo</option><option>Indefinido</option><option>Obra labor</option></select></div><div><label className="font-bold text-slate-700">Antigüedad (años)</label><input type="text" value={adminEditForm.timeInCompany} onChange={e => setAdminEditForm({...adminEditForm, timeInCompany: e.target.value.replace(/\D/g,"")})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div></>)}
-                        {adminEditForm.activity === "Independiente" && (<div className="col-span-2"><label className="font-bold text-slate-700">Negocio</label><input type="text" value={adminEditForm.businessType} onChange={e => setAdminEditForm({...adminEditForm, businessType: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>)}
-                        {adminEditForm.activity === "Pensionado" && (<div className="col-span-2"><label className="font-bold text-slate-700">Fondo Pensión</label><input type="text" value={adminEditForm.pensionFund} onChange={e => setAdminEditForm({...adminEditForm, pensionFund: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>)}
-                        <div><label className="font-bold text-slate-700">Ingresos Mensuales</label><input type="text" value={adminEditForm.income} onChange={e => setAdminEditForm({...adminEditForm, income: formatMoney(e.target.value)})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Gastos Mensuales</label><input type="text" value={adminEditForm.expenses} onChange={e => setAdminEditForm({...adminEditForm, expenses: formatMoney(e.target.value)})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div className="col-span-2"><label className="font-bold text-slate-700">Dirección Exacta</label><input type="text" value={adminEditForm.address} onChange={e => setAdminEditForm({...adminEditForm, address: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Ref. Personal (Nombre)</label><input type="text" value={adminEditForm.refPersonalName} onChange={e => setAdminEditForm({...adminEditForm, refPersonalName: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Teléfono Ref. Personal</label><input type="text" value={adminEditForm.refPersonalPhone} onChange={e => setAdminEditForm({...adminEditForm, refPersonalPhone: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Ref. Familiar (Nombre)</label><input type="text" value={adminEditForm.refFamilyName} onChange={e => setAdminEditForm({...adminEditForm, refFamilyName: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                        <div><label className="font-bold text-slate-700">Teléfono Ref. Familiar</label><input type="text" value={adminEditForm.refFamilyPhone} onChange={e => setAdminEditForm({...adminEditForm, refFamilyPhone: e.target.value})} className="w-full border border-slate-300 p-2 rounded bg-white"/></div>
-                      </div>
-                    </div>
-                    <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-sm transition-colors text-sm uppercase mt-4">✅ Guardar todos los cambios en la Nube</button>
-                  </form>
-                )}
-                {/* --- FIN ZONA DE EDICIÓN TOTAL --- */}
-
-                <div className="space-y-2 pt-4 mt-auto border-t border-slate-200">
-                  <h4 className="font-bold text-sm text-slate-700">Enviar Actualización al Cliente</h4>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={newNotice}
-                      onChange={(e) => setNewNotice(e.target.value)}
-                      placeholder="Ej. Tu solicitud ya fue radicada..."
-                      className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"
-                    />
-                    <button
-                      onClick={() => sendNotification(activeClient.id)}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-1"
-                    >
-                      <Send className="w-4 h-4" /> Enviar
+                  )}
+                </>
+              ) : (
+                <form onSubmit={(e) => handleAdminSave(activeClient.id, e)} className="bg-amber-50 p-5 rounded-xl border border-amber-300 mb-6 shadow-inner space-y-4">
+                  <div className="flex justify-between items-center border-b border-amber-200 pb-2">
+                    <h4 className="font-bold text-amber-900 text-lg">✏️ Modo Edición Total</h4>
+                    <button type="button" onClick={() => setAdminEditMode(false)} className="text-[#C8102E] font-bold hover:underline text-sm">
+                      ❌ Cancelar
                     </button>
                   </div>
+
+                  <div>
+                    <p className="font-bold text-[#1B1464] text-xs uppercase mb-2">1. Datos Básicos y Contacto</p>
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div><label className="font-bold text-slate-700">Nombre Completo</label><input type="text" required value={adminEditForm.name || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, name: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Cédula</label><input type="text" required value={adminEditForm.cedula || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, cedula: e.target.value.replace(/\D/g, "") })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Correo Electrónico</label><input type="email" required value={adminEditForm.email || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, email: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Celular</label><input type="text" required value={adminEditForm.phone || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, phone: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Tipo de Crédito</label><select value={adminEditForm.creditType || "Libre Inversión"} onChange={(e) => setAdminEditForm({ ...adminEditForm, creditType: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white"><option>Libre Inversión</option><option>Crédito Hipotecario</option><option>Compra de Cartera</option><option>Crédito Vehículo</option></select></div>
+                      <div><label className="font-bold text-slate-700">Monto Solicitado</label><input type="text" required value={adminEditForm.amount || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, amount: formatMoney(e.target.value) })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-amber-200">
+                    <p className="font-bold text-[#1B1464] text-xs uppercase mb-2">2. Perfil Financiero</p>
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div><label className="font-bold text-slate-700">Actividad</label><select value={adminEditForm.activity || "Empleado"} onChange={(e) => setAdminEditForm({ ...adminEditForm, activity: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white"><option>Empleado</option><option>Independiente</option><option>Pensionado</option></select></div>
+                      <div><label className="font-bold text-slate-700">Ciudad</label><input type="text" value={adminEditForm.city || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, city: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      {adminEditForm.activity === "Empleado" && (
+                        <>
+                          <div><label className="font-bold text-slate-700">Tipo contrato</label><select value={adminEditForm.contractType || "Término fijo"} onChange={(e) => setAdminEditForm({ ...adminEditForm, contractType: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white"><option>Término fijo</option><option>Indefinido</option><option>Obra labor</option></select></div>
+                          <div><label className="font-bold text-slate-700">Antigüedad (años)</label><input type="text" value={adminEditForm.timeInCompany || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, timeInCompany: e.target.value.replace(/\D/g, "") })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                        </>
+                      )}
+                      {adminEditForm.activity === "Independiente" && (
+                        <div className="col-span-2"><label className="font-bold text-slate-700">Negocio</label><input type="text" value={adminEditForm.businessType || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, businessType: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      )}
+                      {adminEditForm.activity === "Pensionado" && (
+                        <div className="col-span-2"><label className="font-bold text-slate-700">Fondo Pensión</label><input type="text" value={adminEditForm.pensionFund || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, pensionFund: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      )}
+                      <div><label className="font-bold text-slate-700">Ingresos Mensuales</label><input type="text" value={adminEditForm.income || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, income: formatMoney(e.target.value) })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Gastos Mensuales</label><input type="text" value={adminEditForm.expenses || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, expenses: formatMoney(e.target.value) })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div className="col-span-2"><label className="font-bold text-slate-700">Dirección Exacta</label><input type="text" value={adminEditForm.address || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, address: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Ref. Personal (Nombre)</label><input type="text" value={adminEditForm.refPersonalName || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, refPersonalName: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Teléfono Ref. Personal</label><input type="text" value={adminEditForm.refPersonalPhone || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, refPersonalPhone: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Ref. Familiar (Nombre)</label><input type="text" value={adminEditForm.refFamilyName || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, refFamilyName: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                      <div><label className="font-bold text-slate-700">Teléfono Ref. Familiar</label><input type="text" value={adminEditForm.refFamilyPhone || ""} onChange={(e) => setAdminEditForm({ ...adminEditForm, refFamilyPhone: e.target.value })} className="w-full border border-slate-300 p-2 rounded-lg bg-white" /></div>
+                    </div>
+                  </div>
+
+                  <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition-colors text-sm uppercase mt-4">
+                    ✅ Guardar todos los cambios en la Nube
+                  </button>
+                </form>
+              )}
+
+              <div className="space-y-2 pt-4 mt-6 border-t border-slate-200">
+                <h4 className="font-bold text-sm text-[#1B1464]">Enviar Actualización al Cliente</h4>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newNotice}
+                    onChange={(e) => setNewNotice(e.target.value)}
+                    placeholder="Ej. Tu solicitud ya fue radicada..."
+                    className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#1B1464]"
+                  />
+                  <button
+                    onClick={() => sendNotification(activeClient.id)}
+                    className="bg-[#3E434B] hover:bg-[#C8102E] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-colors shadow-sm"
+                  >
+                    <Send className="w-4 h-4" /> Enviar
+                  </button>
                 </div>
               </div>
-            )}
-      </main>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
