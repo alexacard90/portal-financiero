@@ -1275,6 +1275,7 @@ const fechaRegistro = c.created_at ? new Date(c.created_at).toLocaleString("es-C
                           <option value="">📌 Campaña: Sin asignar</option>
                           <option value="Colombia Premium">⭐ Campaña: Colombia Premium</option>
                           <option value="Negocios">💼 Campaña: Negocios</option>
+                          <option value="Intención Bancaria">🏦 Campaña: Intención Bancaria</option>
                         </select>
                       </div>
                       <div className="text-sm font-semibold text-slate-700 mt-1.5 flex flex-wrap items-center gap-2">
